@@ -31,4 +31,4 @@ Each person's progress is saved on their own device. Nothing is sent to a server
 
 ## Visitor counts
 
-Ember uses GoatCounter (darkwaters.goatcounter.com) to count anonymous visits: page views, which tabs are opened, Share Ember taps and home-screen installs. No names, accounts or practice data are sent. Everything a person does in Ember stays on their phone.
+Ember uses GoatCounter (darkwaters.goatcounter.com) to count anonymous visits: page views, which tabs are opened, Share Ember taps, home-screen installs, and how often features are used (journal saves, goals added, fruit checked, emojis bought or traded, library searches). No names, accounts, journal text, search words or practice data are sent. Everything a person does in Ember stays on their phone.
