@@ -101,7 +101,7 @@ const JAR=2500,JAR_BONUS=250,FREEZE_COST=200,FREEZE_MAX=2;
 const TMULT=[1,1,1.1,1.2,1.3,1.5,2];   /* streak level multipliers: none, Spark, Kindling, Steady flame, Blaze, Bonfire, Beacon */
 const XTRA={ /* going further: embers each, and a daily cap */
 ch:{t:"Read another Bible chapter",e:6,cap:10},pray:{t:"Pray 5 more minutes",e:8,cap:12},kind:{t:"Another act of kindness",e:8,cap:10},
-memo:{t:"Practice a kept verse",e:6,cap:10},pod:{t:"Listen to a podcast or radio, or watch a movie or show",e:6,cap:3},devo:{t:"Read another devotional",e:6,cap:5}};
+memo:{t:"Practice a kept verse",e:6,cap:10},pod:{t:"Listen to a podcast or radio, or watch a movie or show",e:6,cap:5},devo:{t:"Read another devotional",e:6,cap:5}};
 const xc=(k,d=day())=>((S.x[d]||{})[k]||0);
 const xTotal=(d=day())=>sum(S.x[d]);
 const cnt=(k,d=day())=>((S.c[d]||{})[k]||0);
@@ -726,7 +726,7 @@ $("#main").innerHTML=`<section class="band"><h2>Podcasts</h2><p>Bible reading, t
 ${PODCATS.map(([t,note])=>`<div class="card list"><h3>${t}</h3><p class="mut" style="margin:0 2px 4px">${note}</p><div data-list="pc-${aSlug(t)}">${listHTML("pc-"+aSlug(t))}</div></div>`).join("")}
 <div class="card list"><h3>From your tradition</h3><label class="mut" for="dn" style="margin:0 2px">Your tradition</label><select id="dn">${Object.keys(POD).map(k=>`<option ${k==S.denom?"selected":""}>${k}</option>`).join("")}</select><div id="po" data-list="podtrad"></div></div>
 <div class="card list"><h3>Your podcasts</h3><div data-list="pod-custom">${listHTML("pod-custom")}</div>${addForm("pod","podcast")}</div>
-<p class="mut" style="margin:0 4px 14px">Listening adds embers, up to 3 a day across podcasts, radio and Watch. Compare what you hear with what your own pastor teaches.</p>`;
+<p class="mut" style="margin:0 4px 14px">Listening adds embers, up to 5 a day across podcasts, radio and Watch. Compare what you hear with what your own pastor teaches.</p>`;
 const pods=()=>{$("#po").innerHTML=listHTML("podtrad")};
 $("#dn").onchange=e=>{S.denom=e.target.value;save();pods()};pods()}
 
@@ -810,7 +810,7 @@ $("#main").innerHTML=`<section class="band"><h2>Christian radio</h2><p>${RADIO.l
 ${G3.map(g=>`<div class="card list"><h3>${g}</h3>${HNOTE[g]?`<p class="mut" style="margin:0 2px 4px">${HNOTE[g]}</p>`:""}<div data-list="radio-${aSlug(g)}">${listHTML("radio-"+aSlug(g))}</div></div>`+(g=="Worship and praise"?`<div class="card list"><h3>Worship artist radio</h3><p class="mut" style="margin:0 2px 4px">Each opens the artist in Spotify or YouTube Music. Tap the artist's Radio there for nonstop music from them and similar artists.</p><div data-list="artists">${listHTML("artists")}</div></div>`:"")).join("")}
 <div class="card list"><h3>Your stations</h3><div data-list="radio-custom">${listHTML("radio-custom")}</div>${addForm("radio","radio station")}</div>
 <div class="card list"><a class="lk" href="https://tunein.com/search/?query=christian%20radio" target="_blank" rel="noopener"><span class="t"><b>Find more on TuneIn</b><span class="mut">Thousands of Christian stations worldwide</span></span>${EXT}</a></div>
-<p class="mut" style="margin:0 4px 14px">Listening adds embers, up to 3 a day across radio, podcasts and Watch.</p>`}
+<p class="mut" style="margin:0 4px 14px">Listening adds embers, up to 5 a day across radio, podcasts and Watch.</p>`}
 
 /* =========================================================
    Watch: free Christmas movies, Christian movies and TV shows
@@ -892,7 +892,7 @@ $("#main").innerHTML=`<section class="band"><h2>Watch</h2><p>${WINTRO[wSec]} Gat
 <div class="card list"><h3>Your favorites</h3><div data-strip="watch:">${stripHTML(["watch:"])}</div></div>
 ${G.map(g=>`<div class="card list"><h3>${g}</h3><div data-list="${wSlug(wSec,g)}">${listHTML(wSlug(wSec,g))}</div></div>`).join("")}
 <div class="card list"><h3>Your videos</h3><div data-list="watch-custom">${listHTML("watch-custom")}</div>${addForm("watch","video")}</div>
-<p class="mut" style="margin:0 4px 14px">Watching adds embers, up to 3 a day across Watch, podcasts and radio. Each button opens the official free source. Tubi and YouTube show ads. RedeemTV has no ads but asks for a free account: its links open on the trailer, then tap Watch Now. Free titles come and go, and some play only in the U.S. Check the rating before watching with children.</p>`;
+<p class="mut" style="margin:0 4px 14px">Watching adds embers, up to 5 a day across Watch, podcasts and radio. Each button opens the official free source. Tubi and YouTube show ads. RedeemTV has no ads but asks for a free account: its links open on the trailer, then tap Watch Now. Free titles come and go, and some play only in the U.S. Check the rating before watching with children.</p>`;
 $$("[data-ws]").forEach(b=>b.onclick=()=>{wSec=b.dataset.ws;watch();$("#main").scrollTop=0;$(`[data-ws="${wSec}"]`).focus({preventScroll:true})})}
 
 /* =========================================================
