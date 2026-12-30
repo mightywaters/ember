@@ -101,7 +101,7 @@ const JAR=2500,JAR_BONUS=250,FREEZE_COST=200,FREEZE_MAX=2;
 const TMULT=[1,1,1.1,1.2,1.3,1.5,2];   /* streak level multipliers: none, Spark, Kindling, Steady flame, Blaze, Bonfire, Beacon */
 const XTRA={ /* going further: embers each, and a daily cap */
 ch:{t:"Read another Bible chapter",e:6,cap:10},pray:{t:"Pray 5 more minutes",e:8,cap:12},kind:{t:"Another act of kindness",e:8,cap:10},
-memo:{t:"Practice a kept verse",e:6,cap:10},pod:{t:"Listen to a podcast or radio",e:6,cap:3},devo:{t:"Read another devotional",e:6,cap:5}};
+memo:{t:"Practice a kept verse",e:6,cap:10},pod:{t:"Listen to a podcast or radio, or watch a movie or show",e:6,cap:3},devo:{t:"Read another devotional",e:6,cap:5}};
 const xc=(k,d=day())=>((S.x[d]||{})[k]||0);
 const xTotal=(d=day())=>sum(S.x[d]);
 const cnt=(k,d=day())=>((S.c[d]||{})[k]||0);
@@ -139,7 +139,7 @@ const QUESTS=[
 {id:"ch2",t:"Read 2 Bible chapters",ok:()=>S.on.includes("bible"),n:2,v:()=>+done("bible")+xc("ch"),r:25},
 {id:"pray",t:"Pray 5 extra minutes",ok:()=>S.on.includes("pray"),n:1,v:()=>xc("pray")+cnt("prayed"),r:25},
 {id:"kind",t:"Do an extra act of kindness",ok:()=>S.on.includes("kind"),n:1,v:()=>xc("kind"),r:20},
-{id:"pod",t:"Listen to a podcast or Christian radio",ok:()=>true,n:1,v:()=>xc("pod"),r:20},
+{id:"pod",t:"Enjoy a podcast, Christian radio, a movie or a show",ok:()=>true,n:1,v:()=>xc("pod"),r:20},
 {id:"devo",t:"Read a devotional",ok:()=>S.on.includes("devo"),n:1,v:()=>+done("devo"),r:20},
 {id:"more3",t:"Go further 3 times",ok:()=>true,n:3,v:()=>xTotal(),r:30}];
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
@@ -272,7 +272,7 @@ if(on("kind"))R.push(["kind","Log another act of kindness","Every kindness count
 if(on("bible"))R.push(["ch","Read another Bible chapter","Opens the Bible tab"]);
 if(on("devo"))R.push(["devo","Read another devotional","Opens Devos"]);
 
-R.push(["radio","Tune in to Christian radio","Opens the Radio tab"]);R.push(["pod","Listen to a podcast episode","Opens the Podcasts tab"]);
+R.push(["radio","Tune in to Christian radio","Opens the Radio tab"]);R.push(["pod","Listen to a podcast episode","Opens the Podcasts tab"]);R.push(["watch","Watch a Christian movie or show","Opens the Watch tab"]);
 return `<div class="card list"><h3>Go further</h3><p class="mut" style="margin:0 2px 4px">Each extra earns embers and raises today's multiplier by 0.1×, up to 2×.</p>
 ${R.map(([k,t,s])=>`<button class="pl" data-x="${k}"><span class="t"><b>${t}</b><span class="mut">${s}</span></span><span class="pill">+${Math.round((XTRA[k]||XTRA.pod).e*mult())}</span></button>`).join("")}</div>`}
 function paintGoals(){const g=$("#goals");if(g)g.innerHTML=goalsHTML();const f=$("#further");if(f){f.innerHTML=furtherHTML();bindFurther()}}
@@ -280,7 +280,7 @@ function bindFurther(){$$("[data-x]").forEach(b=>b.onclick=()=>{const k=b.datase
 if(k=="pray")return prayTimer();
 if(k=="kind"){const r=doMore("kind","kind");if(!r)return toast("That's the most kindness Ember can count today. Keep going anyway.");fx(b.querySelector(".pill"),r);refresh();return}
 if(k=="ch")return go("bible","read");if(k=="devo")return go("devos");
-if(k=="pod")return go("podcasts");if(k=="radio")return go("radio")})}
+if(k=="pod")return go("podcasts");if(k=="radio")return go("radio");if(k=="watch")return go("watch")})}
 function refresh(){if(tab=="today"){paint();paintGoals()}else if(tab=="jar")jar();chip()}
 
 /* prayer timer */
@@ -542,8 +542,8 @@ if(g=="pastor")return;
 const load=async dir=>{S.book=$("#bk").value;S.ch=Math.max(1,+$("#ch").value||1);$("#ch").value=S.ch;if($("#tr"))S.tr=$("#tr").value;save();$("#ref").textContent=`${S.book} ${S.ch}`;
 if(g=="study"){$("#cmc").innerHTML=commentaries();renderLists();return}
 $("#trf").innerHTML=favBtn("tr:"+S.tr,TR[S.tr]);$("#dpt").textContent=`Commentaries, Greek and Hebrew, maps and dictionaries for ${S.book} ${S.ch} are in Study.`;
-let j=await fetchPassage(`${S.book} ${S.ch}`,S.tr,$("#txt"),"bible",false);
-if(j==="nf"&&dir>0){const i=BOOKS.indexOf(S.book);if(i<65){S.book=BOOKS[i+1];S.ch=1;$("#bk").value=S.book;$("#ch").value=1;save();$("#ref").textContent=`${S.book} 1`;j=await fetchPassage(`${S.book} 1`,S.tr,$("#txt"),"bible",false)}}
+const box=$("#txt");let j=await fetchPassage(`${S.book} ${S.ch}`,S.tr,box,"bible",false);if(!box.isConnected)return; /* left the page while it loaded */
+if(j==="nf"&&dir>0){const i=BOOKS.indexOf(S.book);if(i<65){S.book=BOOKS[i+1];S.ch=1;$("#bk").value=S.book;$("#ch").value=1;save();$("#ref").textContent=`${S.book} 1`;j=await fetchPassage(`${S.book} 1`,S.tr,box,"bible",false);if(!box.isConnected)return}}
 if(j&&j!=="nf")$("#ref").textContent=j.reference;$("#ov").innerHTML=otherVersions()};
 $("#bk").onchange=()=>{$("#ch").value=1;load(0)};$("#ch").onchange=()=>load(0);if($("#tr"))$("#tr").onchange=()=>load(0);
 $("#pv").onclick=()=>{$("#ch").value=Math.max(1,$("#ch").value-1);load(-1)};$("#nx").onclick=()=>{$("#ch").value=+$("#ch").value+1;load(1)};load(0)}
@@ -726,7 +726,7 @@ $("#main").innerHTML=`<section class="band"><h2>Podcasts</h2><p>Bible reading, t
 ${PODCATS.map(([t,note])=>`<div class="card list"><h3>${t}</h3><p class="mut" style="margin:0 2px 4px">${note}</p><div data-list="pc-${aSlug(t)}">${listHTML("pc-"+aSlug(t))}</div></div>`).join("")}
 <div class="card list"><h3>From your tradition</h3><label class="mut" for="dn" style="margin:0 2px">Your tradition</label><select id="dn">${Object.keys(POD).map(k=>`<option ${k==S.denom?"selected":""}>${k}</option>`).join("")}</select><div id="po" data-list="podtrad"></div></div>
 <div class="card list"><h3>Your podcasts</h3><div data-list="pod-custom">${listHTML("pod-custom")}</div>${addForm("pod","podcast")}</div>
-<p class="mut" style="margin:0 4px 14px">Listening adds embers, up to 3 a day across podcasts and radio. Compare what you hear with what your own pastor teaches.</p>`;
+<p class="mut" style="margin:0 4px 14px">Listening adds embers, up to 3 a day across podcasts, radio and Watch. Compare what you hear with what your own pastor teaches.</p>`;
 const pods=()=>{$("#po").innerHTML=listHTML("podtrad")};
 $("#dn").onchange=e=>{S.denom=e.target.value;save();pods()};pods()}
 
@@ -810,7 +810,90 @@ $("#main").innerHTML=`<section class="band"><h2>Christian radio</h2><p>${RADIO.l
 ${G3.map(g=>`<div class="card list"><h3>${g}</h3>${HNOTE[g]?`<p class="mut" style="margin:0 2px 4px">${HNOTE[g]}</p>`:""}<div data-list="radio-${aSlug(g)}">${listHTML("radio-"+aSlug(g))}</div></div>`+(g=="Worship and praise"?`<div class="card list"><h3>Worship artist radio</h3><p class="mut" style="margin:0 2px 4px">Each opens the artist in Spotify or YouTube Music. Tap the artist's Radio there for nonstop music from them and similar artists.</p><div data-list="artists">${listHTML("artists")}</div></div>`:"")).join("")}
 <div class="card list"><h3>Your stations</h3><div data-list="radio-custom">${listHTML("radio-custom")}</div>${addForm("radio","radio station")}</div>
 <div class="card list"><a class="lk" href="https://tunein.com/search/?query=christian%20radio" target="_blank" rel="noopener"><span class="t"><b>Find more on TuneIn</b><span class="mut">Thousands of Christian stations worldwide</span></span>${EXT}</a></div>
-<p class="mut" style="margin:0 4px 14px">Listening adds embers, up to 3 a day across radio and podcasts.</p>`}
+<p class="mut" style="margin:0 4px 14px">Listening adds embers, up to 3 a day across radio, podcasts and Watch.</p>`}
+
+/* =========================================================
+   Watch: free Christmas movies, Christian movies and TV shows
+   ========================================================= */
+/* [id, title, description, official free link, section, group]. Checked December 2026. */
+const WATCH=[
+["threekings","The Chosen: The Three Kings","The Christmas episode of The Chosen, 1 hr","https://watch.thechosen.tv/video/cmxhsdlbk0eb3na4li5qkhkhd","xmas","The Christmas story"],
+["nativity23","The Nativity Story (2023)","A short telling of the birth of Jesus, 45 min","https://tubitv.com/movies/100015401/the-nativity-story","xmas","The Christmas story"],
+["nativity52","Nativity (1952)","A vintage telling of the first Christmas, 1 hr","https://tubitv.com/movies/569306/nativity","xmas","The Christmas story"],
+["starbeth","The Star of Bethlehem (1956)","A 12-minute classic short","https://tubitv.com/movies/697575/the-star-of-bethlehem","xmas","The Christmas story"],
+["josephmary","Joseph & Mary (2016)","The couple God chose to raise His Son, 1 hr 23 min","https://tubitv.com/movies/578266/joseph-mary","xmas","The Christmas story"],
+["blacknativity","Black Nativity (2013)","A musical drama from the Langston Hughes play, 1 hr 33 min","https://tubitv.com/movies/625745/black-nativity","xmas","The Christmas story"],
+["xmassnow","A Christmas Snow","An inspirational Christmas movie, 1 hr 25 min","https://www.youtube.com/watch?v=RdU54U31hVo","xmas","Christmas movies with faith"],
+["leastxmas","The Least of These: A Christmas Story (2018)","Christmas drama, 1 hr 42 min","https://tubitv.com/movies/464341/the-least-of-these-a-christmas-story","xmas","Christmas movies with faith"],
+["xmasprayer","A Christmas Prayer (2022)","Christmas drama, 1 hr 24 min","https://tubitv.com/movies/100030349/a-christmas-prayer","xmas","Christmas movies with faith"],
+["perfectgift","The Perfect Gift (2009)","Christmas drama, 1 hr 29 min","https://tubitv.com/movies/465478/the-perfect-gift","xmas","Christmas movies with faith"],
+["believe16","Believe (2016)","Christmas drama, 2 hr","https://tubitv.com/movies/530321/believe","xmas","Christmas movies with faith"],
+["lilies","Christmas Lilies of the Field (1979)","A TV classic, 1 hr 38 min","https://tubitv.com/movies/457325/christmas-lilies-of-the-field","xmas","Christmas movies with faith"],
+["tubixmas","Tubi: Holiday Faith","The full shelf of faith-filled holiday movies","https://tubitv.com/category/holiday_faith","xmas","More Christmas to watch"],
+["jfxmas","Jesus Film: Christmas","Free Christmas films and clips, no account","https://www.jesusfilm.org/watch/christmas.html","xmas","More Christmas to watch"],
+["jesus","JESUS","The film from Jesus Film Project, free with no account","https://www.jesusfilm.org/watch/jesus.html","movies","The life of Jesus"],
+["gjohn","Life of Jesus (Gospel of John)","The Gospel of John as a feature film","https://www.jesusfilm.org/watch/life-of-jesus-gospel-of-john.html","movies","The life of Jesus"],
+["magdalena","Magdalena","The story of Jesus through the eyes of Mary Magdalene","https://www.jesusfilm.org/watch/magdalena.html","movies","The life of Jesus"],
+["greatest","The Greatest Story Ever Told (1965)","The Hollywood epic, 3 hr 20 min","https://tubitv.com/movies/304802/the-greatest-story-ever-told","movies","The life of Jesus"],
+["kingofkings","The King of Kings (1927)","Cecil B. DeMille's silent classic, 2 hr 38 min","https://tubitv.com/movies/711084/the-king-of-kings","movies","The life of Jesus"],
+["benhur59","Ben-Hur (1959)","The chariot-race classic with Charlton Heston, 3 hr 43 min","https://tubitv.com/movies/100028628/ben-hur","movies","Bible epics"],
+["benhur16","Ben-Hur (2016)","The modern retelling, 2 hr 5 min","https://tubitv.com/movies/500274/ben-hur","movies","Bible epics"],
+["quovadis","Quo Vadis (1951)","Christians in Nero's Rome, 2 hr 55 min","https://tubitv.com/movies/100021231/quo-vadis","movies","Bible epics"],
+["tencom23","The Ten Commandments (1923)","Cecil B. DeMille's silent original, 2 hr 17 min","https://tubitv.com/movies/100013399/the-ten-commandments","movies","Bible epics"],
+["davidgol","David and Goliath (1961)","The shepherd and the giant, 1 hr 13 min","https://tubitv.com/movies/466293/david-and-goliath","movies","Bible epics"],
+["samson","Samson and Delilah (1984)","The strongest man and his weakness, 1 hr 40 min","https://tubitv.com/movies/615932/samson-and-delilah","movies","Bible epics"],
+["hosea","Amazing Love: The Story of Hosea (2012)","A love that will not let go, 1 hr 21 min","https://tubitv.com/movies/448281/amazing-love-the-story-of-hosea","movies","Bible epics"],
+["letters","Letters to God (2009)","A boy with cancer writes his prayers as letters, 1 hr 54 min","https://tubitv.com/movies/372434/letters-to-god","movies","Faith dramas"],
+["ninety","90 Minutes in Heaven (2015)","Based on pastor Don Piper's book, 2 hr 2 min","https://tubitv.com/movies/605418/90-minutes-in-heaven","movies","Faith dramas"],
+["sabina","Sabina","Sabina Wurmbrand forgives the Nazis who killed her family","https://watch.redeemtv.com/trailer/sabina-trailer","movies","Faith dramas"],
+["timechanger","Time Changer (2002)","A Bible professor from 1890 visits our day, 1 hr 38 min","https://tubitv.com/movies/445085/time-changer","movies","Faith dramas"],
+["alone","Alone Yet Not Alone (2012)","Faith on the colonial frontier, 1 hr 43 min","https://tubitv.com/movies/382397/alone-yet-not-alone","movies","Faith dramas"],
+["compass","God's Compass (2016)","Family drama, 1 hr 44 min","https://tubitv.com/movies/436689/god-s-compass","movies","Faith dramas"],
+["princess","Princess Cut (2015)","A farm girl's search for true love, 1 hr 37 min","https://tubitv.com/movies/445090/princess-cut","movies","Faith dramas"],
+["summersnow","Summer Snow","Family drama","https://watch.redeemtv.com/trailer/summer-snow-trailer","movies","Faith dramas"],
+["cslewis","The Life and Faith of C.S. Lewis (2005)","The man behind Narnia, 57 min","https://tubitv.com/movies/457674/the-life-and-faith-of-c-s-lewis","movies","True stories and documentaries"],
+["gow","God of Wonders (2008)","Creation and its Creator, 1 hr 26 min","https://tubitv.com/movies/452964/god-of-wonders","movies","True stories and documentaries"],
+["fragments","Fragments of Truth","How reliable are the New Testament manuscripts?","https://watch.redeemtv.com/trailer/fragments-of-truth-trailer","movies","True stories and documentaries"],
+["beautiful","Many Beautiful Things","Artist and missionary Lilias Trotter","https://watch.redeemtv.com/trailer/many-beautiful-things-trailer","movies","True stories and documentaries"],
+["staines","The Least of These: The Graham Staines Story","The missionary who served leprosy patients in India","https://watch.redeemtv.com/trailer/least-of-these-graham-staines-trailer","movies","True stories and documentaries"],
+["pilgrim","The Pilgrim's Progress","John Bunyan's classic, animated, 1 hr 53 min","https://watch.redeemtv.com/trailer/pilgrim-s-progress-trailer","movies","Family movie night"],
+["lion","Lion of Judah (2011)","Animated animals and the first Easter, 1 hr 28 min","https://tubitv.com/movies/448666/lion-of-judah","movies","Family movie night"],
+["medallion","The Lost Medallion (2013)","A family adventure, 1 hr 39 min","https://tubitv.com/movies/446039/the-lost-medallion-the-adventures-of-billy-stone","movies","Family movie night"],
+["jkids","The Story of Jesus for Children","The life of Jesus, told for kids","https://www.jesusfilm.org/watch/the-story-of-jesus-for-children.html","movies","Family movie night"],
+["tubifaith","Tubi: Faith","Dozens more faith movies","https://tubitv.com/category/faith","movies","More movies to watch"],
+["redeem","RedeemTV","2,000+ Christian titles, no ads","https://redeemtv.com/","movies","More movies to watch"],
+["jfall","Jesus Film Project","Bible films in many languages, no account","https://www.jesusfilm.org/watch/","movies","More movies to watch"],
+["chosen","The Chosen","The life of Jesus through the eyes of those who knew Him","https://watch.thechosen.tv/","shows","Jesus and the Bible"],
+["nazareth","Jesus of Nazareth (1977)","The beloved miniseries","https://tubitv.com/series/3505/jesus-of-nazareth","shows","Jesus and the Bible"],
+["biblecoll","The Bible Collection","Old and New Testament stories as dramas","https://watch.redeemtv.com/trailer/the-bible-collection-trailer","shows","Jesus and the Bible"],
+["livingbible","The Living Bible Collection (1957)","Vintage Bible dramas","https://tubitv.com/series/3460/the-living-bible-collection","shows","Jesus and the Bible"],
+["matthew","The Life of Jesus According to Matthew","The Gospel of Matthew as a series","https://tubitv.com/series/3871/the-life-of-jesus-according-to-matthew","shows","Jesus and the Bible"],
+["acts","The Acts of the Apostles","The book of Acts on film, in four parts","https://www.jesusfilm.org/watch/lumo-acts-of-the-apostles.html","shows","Jesus and the Bible"],
+["vindication","Vindication","A small-town detective and a faith-filled mystery every episode","https://watch.redeemtv.com/trailer/vindication-trailer","shows","Drama series"],
+["suethomas","Sue Thomas: F.B.Eye","A deaf FBI agent and her hearing dog. Best for teens and up","https://watch.redeemtv.com/trailer/sue-thomas-f-b-eye-trailer","shows","Drama series"],
+["encounter","The Encounter (2020)","Strangers meet Jesus in unexpected places","https://tubitv.com/series/300010093/the-encounter","shows","Drama series"],
+["dthgospels","Drive Thru History: The Gospels","The life of Jesus at 50 ancient sites in Israel","https://tubitv.com/series/300005343/drive-thru-history","shows","Travel and history"],
+["dthacts","Drive Thru History: Acts to Revelation","The early church, from Pentecost to Patmos","https://tubitv.com/series/300006470/drive-thru-history-acts-to-revelation","shows","Travel and history"],
+["dthends","Drive Thru History: Ends of the Earth","How Christianity spread around the world","https://tubitv.com/series/300008930/drive-thru-history-ends-of-the-earth","shows","Travel and history"],
+["superbook","Superbook","Chris, Joy and Gizmo travel into Bible stories. 68 free episodes","https://cbn.com/superbook/resources-for-kids-and-families","shows","Kids' shows"],
+["torch","The Torchlighters","Animated heroes of the faith","https://tubitv.com/series/4075/the_torchlighters_heroes_of_the_faith","shows","Kids' shows"],
+["owl","Owlegories","Animated owls learn about God from nature","https://watch.redeemtv.com/trailer/owlegories-trailer","shows","Kids' shows"],
+["defrates","Ryan Defrates: Secret Agent","A boy spy, his mom and Bible lessons","https://watch.redeemtv.com/trailer/ryan-defrates-secret-agent-trailer","shows","Kids' shows"],
+["tuis","The Tuis","Animated family series","https://watch.redeemtv.com/trailer/the-tuis-trailer","shows","Kids' shows"],
+["tbn","TBN+","Live TV, teaching and shows. Choose the free plan","https://www.tbn.org/","shows","Christian TV networks"],
+["cbn","CBN Family","The 700 Club, CBN News, Superbook and live channels","https://cbn.com/apps","shows","Christian TV networks"]];
+const WSEC=[["xmas","Christmas"],["movies","Movies"],["shows","TV shows"]];
+const WINTRO={xmas:"Free Christmas movies that keep Christ at the center.",movies:"Free Christian movies, from Bible epics to family movie night.",shows:"Free Christian TV: dramas, history, kids' shows and networks."};
+const wWhere=u=>{const h=new URL(u).hostname;return /tubi/.test(h)?"Tubi":/redeemtv/.test(h)?"RedeemTV":/youtu/.test(h)?"YouTube":"Watch"};
+const wSlug=(s,g)=>`watch-${s}-${aSlug(g)}`;
+let wSec=null;
+function watch(){if(!wSec)wSec=xmasSeason()?"xmas":"movies";const R=WATCH.filter(w=>w[4]==wSec),G=[...new Set(R.map(w=>w[5]))];
+$("#main").innerHTML=`<section class="band"><h2>Watch</h2><p>${WINTRO[wSec]} Gather round the fire and press play.</p><div class="seg2" role="tablist" aria-label="What to watch">${WSEC.map(([k,l])=>`<button role="tab" data-ws="${k}" aria-selected="${k==wSec}">${l}</button>`).join("")}</div></section>
+<div class="card list"><h3>Your favorites</h3><div data-strip="watch:">${stripHTML(["watch:"])}</div></div>
+${G.map(g=>`<div class="card list"><h3>${g}</h3><div data-list="${wSlug(wSec,g)}">${listHTML(wSlug(wSec,g))}</div></div>`).join("")}
+<div class="card list"><h3>Your videos</h3><div data-list="watch-custom">${listHTML("watch-custom")}</div>${addForm("watch","video")}</div>
+<p class="mut" style="margin:0 4px 14px">Watching adds embers, up to 3 a day across Watch, podcasts and radio. Each button opens the official free source. Tubi and YouTube show ads. RedeemTV has no ads but asks for a free account: its links open on the trailer, then tap Watch Now. Free titles come and go, and some play only in the U.S. Check the rating before watching with children.</p>`;
+$$("[data-ws]").forEach(b=>b.onclick=()=>{wSec=b.dataset.ws;watch();$("#main").scrollTop=0;$(`[data-ws="${wSec}"]`).focus({preventScroll:true})})}
 
 /* =========================================================
    Favorites: tap the ember to keep something at the top
@@ -820,6 +903,7 @@ const isFav=k=>S.fav.includes(k);
 const favBtn=(k,label)=>`<button class="fav" data-fav="${esc(k)}" aria-pressed="${isFav(k)}" aria-label="Favorite: ${esc(label||k)}" title="Favorite">${glyph()}</button>`;
 const ITEMS={};
 RADIO.forEach(([id,n,s2,u])=>ITEMS["radio:"+id]={n,s:s2,links:[["Listen",u]],earn:"pod"});
+WATCH.forEach(([id,n,d,u])=>ITEMS["watch:"+id]={n,s:d,links:[[wWhere(u),u]],earn:"watch"});
 [...ARTISTS,...MHYMN].forEach(([n,d])=>ITEMS[aKey(n)]={n:n+" Radio",s:d,links:[["Spotify",`https://open.spotify.com/search/${encodeURIComponent(n)}`],["YouTube",`https://music.youtube.com/search?q=${encodeURIComponent(n+" radio")}`]],earn:"pod"});
 FEAT.forEach(([n,w,a,sp])=>ITEMS["pod:"+n]={n,s:w,links:[["Apple",a],["Spotify",sp]],earn:"pod"});
 PODCATS.forEach(([t,,ps])=>ps.forEach(([n,h])=>{if(!ITEMS["pod:"+n])ITEMS["pod:"+n]={n,s:h,links:podLinks(n),earn:"pod"}}));
@@ -833,7 +917,7 @@ LIB.forEach(([a,,bks])=>bks.forEach(([sl,t,u])=>ITEMS["bk:"+sl]={n:t,s:a,links:[
 
 /* ---------- Add your own: paste a link ---------- */
 if(!S.custom)S.custom=[];
-const SEC={pod:{label:"podcast",verb:"Listen",earn:"pod"},radio:{label:"radio station",verb:"Listen",earn:"pod"},dev:{label:"devotional",verb:"Read",earn:"devo"},cm:{label:"commentary",verb:"Read",earn:"study"},bk:{label:"book",verb:"Read",earn:""}};
+const SEC={pod:{label:"podcast",verb:"Listen",earn:"pod"},radio:{label:"radio station",verb:"Listen",earn:"pod"},dev:{label:"devotional",verb:"Read",earn:"devo"},cm:{label:"commentary",verb:"Read",earn:"study"},bk:{label:"book",verb:"Read",earn:""},watch:{label:"video",verb:"Watch",earn:"watch"}};
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
 function regCustom(c){ITEMS[`${c.sec}:c-${c.id}`]={n:c.n,s:host(c.u),links:[[SEC[c.sec].verb,c.u]],earn:SEC[c.sec].earn,custom:true}}
 S.custom.forEach(regCustom);
@@ -861,7 +945,8 @@ artists:()=>ARTISTS.map(a=>aKey(a[0]))};
 [...new Set(RADIO.map(r=>r[4]))].forEach(g=>LISTS["radio-"+aSlug(g)]=()=>RADIO.filter(r=>r[4]==g).map(r=>"radio:"+r[0]));
 LISTS["radio-modern-hymns"]=()=>[...RADIO.filter(r=>r[4]=="Modern hymns").map(r=>"radio:"+r[0]),...MHYMN.map(m=>aKey(m[0]))];
 LIB.forEach(([a,,bks])=>LISTS["bk-"+aSlug(a)]=()=>bks.map(b=>"bk:"+b[0]));
-["pod","radio","dev","bk"].forEach(sec=>LISTS[sec+"-custom"]=()=>customKeys(sec));
+WATCH.forEach(w=>{const k=wSlug(w[4],w[5]);if(!LISTS[k])LISTS[k]=()=>WATCH.filter(x=>x[4]==w[4]&&x[5]==w[5]).map(x=>"watch:"+x[0])});
+["pod","radio","dev","bk","watch"].forEach(sec=>LISTS[sec+"-custom"]=()=>customKeys(sec));
 const favFirst=ks=>[...ks.filter(isFav),...ks.filter(k=>!isFav(k))];
 function listHTML(id){const ks=LISTS[id]?LISTS[id]():[];if(!ks.length&&id.endsWith("-custom"))return`<p class="mut" style="margin:4px 2px 10px">Nothing added yet.</p>`;return favFirst(ks).map(podRow).join("")}
 
@@ -888,7 +973,7 @@ const f=e.target.closest(".fav");if(f){e.preventDefault();toggleFav(f.dataset.fa
 const rm=e.target.closest("[data-rm]");if(rm){const k=rm.dataset.rm,id=k.split(":c-")[1],it=ITEMS[k];S.custom=S.custom.filter(c=>c.id!=id);S.fav=S.fav.filter(x=>x!=k);delete ITEMS[k];save();renderLists();toast(`Removed ${it?it.n:"it"}.`,true);return}
 const ac=e.target.closest("[data-act]");if(ac){const it=ITEMS[ac.dataset.act];if(it&&it.act)it.act();return}
 const a=e.target.closest("a[data-earn]");if(!a)return;const k=a.dataset.earn;let res=null;
-if(k=="pod"){const g=extra("pod");if(g){res={g};toast(`+${g} embers. Enjoy listening.`)}}
+if(k=="pod"||k=="watch"){const g=extra("pod");if(g){res={g};toast(`+${g} embers. Enjoy ${k=="watch"?"the show":"listening"}.`)}}
 else if(k=="devo")res=doMore("devo","devo");
 else if(k=="study"){if(S.on.includes("study")&&!done("study"))res=toggle("study")}
 else if(k=="ch"){const R=`${S.book} ${S.ch}`,rd=S.read[day()]||(S.read[day()]=[]);if(!done("bible")){res=toggle("bible");rd.push(R)}else if(!counted(R)){const g=extra("ch");rd.push(R);res=g?{g}:null}save()}
@@ -903,6 +988,7 @@ jar:'<path d="M8 3h8v3H8z"/><path d="M7.5 6h9c1.6 1 2.5 2.6 2.5 4.5V18a3 3 0 0 1
 bible:'<path d="M6 3.5h11.5v14H7.5A1.5 1.5 0 0 0 6 19z"/><path d="M6 19a1.5 1.5 0 0 0 1.5 1.5h10v-3"/><path d="M11.75 6.5v7M9.25 9h5"/>',
 devos:'<path d="M4 10h12v3.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5z"/><path d="M16 11.5h1.25a2.25 2.25 0 0 1 0 4.5H15.5"/><path d="M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>',
 radio:'<rect x="3.5" y="9" width="17" height="11" rx="2.5"/><path d="M7 9l9.5-5"/><circle cx="8.5" cy="14.5" r="2"/><path d="M13.5 13h4M13.5 16h4"/>',
+watch:'<rect x="3" y="5" width="18" height="12.5" rx="2.5"/><path d="M10.2 8.6v5.3l4.4-2.65z"/><path d="M8.5 20.5h7"/>',
 grow:'<path d="M4.5 18h15l-1.6 3.2H6.1z"/><path d="M12.5 18c0-2.2-2.3-3.2-1.8-5.6.4-1.9 2.6-2.5 2.3-4.6"/><path d="M9.5 7.8c0-1.6 1.5-2.8 3.5-2.8s3.8 1.1 3.8 2.6c0 .9-.8 1.4-1.8 1.4h-4c-.9 0-1.5-.5-1.5-1.2z"/><path d="M3.8 12.7c0-1 1-1.8 2.4-1.8s2.6.8 2.6 1.8c0 .6-.5.9-1.2.9H5c-.7 0-1.2-.3-1.2-.9z"/><path d="M15.2 11.2c0-1 1.1-1.8 2.5-1.8s2.5.8 2.5 1.8c0 .6-.5.9-1.2.9h-2.6c-.7 0-1.2-.3-1.2-.9z"/>',
 };
 /* =========================================================
@@ -1188,7 +1274,7 @@ try{if(navigator.share){await navigator.share({text:msg});return}}catch(e){retur
 try{await navigator.clipboard.writeText(msg);toast("Verse copied. Paste it anywhere.")}catch(e){toast("Couldn't copy the verse.")}};
 paintVotd()}
 
-const TABS=[["today","Today",today],["jar","Jar",jar],["bible","Bible",bible],["devos","Devos",devos],["podcasts","Podcasts",podcasts],["radio","Radio",radio],["grow","Grow",grow]];
+const TABS=[["today","Today",today],["jar","Jar",jar],["bible","Bible",bible],["devos","Devos",devos],["podcasts","Podcasts",podcasts],["radio","Radio",radio],["watch","Watch",watch],["grow","Grow",grow]];
 let tab="today";
 $("#nav").innerHTML=TABS.map(t=>`<button role="tab" data-n="${t[0]}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg></span><span class="lb">${t[1]}</span></button>`).join("");
 function go(n,section){tab=n;gc("tab-"+n);$$("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.n==n));$("#main").scrollTop=0;TABS.find(t=>t[0]==n)[2](section)}
